@@ -4,6 +4,42 @@ import Image from "next/image";
 import { useState, type FormEvent } from "react";
 
 const email = "davidadewale151@gmail.com";
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Osinnowo David Adewale",
+  alternateName: "David Osinnowo",
+  jobTitle: "Software Engineer",
+  description:
+    "Lagos-based software engineer specializing in React, React Native, TypeScript, Node.js and full-stack product development.",
+  email,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Lagos",
+    addressCountry: "NG",
+  },
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "Lagos State University",
+  },
+  sameAs: [
+    "https://github.com/OsinnowoDavid",
+    "https://www.linkedin.com/in/osinnowo-david-4a257b300",
+    "https://www.youtube.com/@davidadewale2455",
+  ],
+  knowsAbout: [
+    "Software engineering",
+    "React",
+    "React Native",
+    "TypeScript",
+    "Node.js",
+    "Full-stack development",
+    "Mobile application development",
+    "REST APIs",
+    "Web3",
+    "Three.js",
+  ],
+};
 
 const roles = [
   {
@@ -227,6 +263,10 @@ export default function Home() {
 
   return (
     <div className={`site${dark ? " dark" : ""}`}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+      />
       <header className="topbar">
         <a className="wordmark" href="#top" aria-label="David Osinnowo home">
           DO<span>.</span>
