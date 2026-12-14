@@ -1,17 +1,15 @@
 "use client";
+import axios from "axios";
 
 import { useState, type FormEvent } from "react";
 import { profile } from "@/lib/data";
 
-type Mail = { subject: string; body: string };
-
 export default function Contact() {
   const [status, setStatus] = useState("");
   const [invalid, setInvalid] = useState<string | null>(null);
-  const [mail, setMail] = useState<Mail | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
@@ -29,20 +27,25 @@ export default function Contact() {
       (form.elements.namedItem(bad[0]) as HTMLElement | null)?.focus();
       return;
     }
-    const m = { subject: v("subject"), body: `${v("message")}\n\nFrom: ${v("name")} (${v("email")})` };
-    setMail(m);
-    setStatus(`Opening your email app. If nothing opens, copy the message and send it to ${profile.email}.`);
-    location.href = `mailto:${profile.email}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
-  };
 
-  const copy = async () => {
-    if (!mail) return;
+    setIsSubmitting(true);
     try {
-      await navigator.clipboard.writeText(`To: ${profile.email}\nSubject: ${mail.subject}\n\n${mail.body}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      const response = await axios.post("7ad8c6a0-c13e-455a-a144-8f3e70e157cf", data, {
+        headers: { Accept: "application/json" },
+      });
+
+      if (!response.data.success === false) {
+        setStatus(`Could not send your message. Please try again or email ${profile.email} directly.`);
+        return;
+      }
+
+      form.reset();
+      setInvalid(null);
+      setStatus("Thanks! Your message has been sent.");
     } catch {
-      setStatus(`Copy failed. Email ${profile.email} directly.`);
+      setStatus(`Could not send your message. Please try again or email ${profile.email} directly.`);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -51,7 +54,7 @@ export default function Contact() {
       <div className="contact">
         <h2>Let’s work together</h2>
         <p>I am available for international remote roles, contracts and relocation. Send me a message and I will reply by email.</p>
-        <form id="cform" noValidate onSubmit={submit}>
+        <form id="cform" noValidate onSubmit={submit} aria-busy={isSubmitting}>
           <div className="row">
             <label>Name<input name="name" autoComplete="name" required aria-invalid={invalid === "name" || undefined} /></label>
             <label>Email<input name="email" type="email" autoComplete="email" required aria-invalid={invalid === "email" || undefined} /></label>
@@ -59,8 +62,9 @@ export default function Contact() {
           <label>Subject<input name="subject" required aria-invalid={invalid === "subject" || undefined} /></label>
           <label>Message<textarea name="message" rows={5} required aria-invalid={invalid === "message" || undefined} /></label>
           <div className="fa">
-            <button className="btn primary" type="submit">Send message</button>
-            {mail && <button className="btn" type="button" onClick={copy}>{copied ? "Copied" : "Copy message"}</button>}
+            <button className="btn primary" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Sending..." : "Send message"}
+            </button>
             <span id="cstat" role="status" aria-live="polite">{status}</span>
           </div>
         </form>
