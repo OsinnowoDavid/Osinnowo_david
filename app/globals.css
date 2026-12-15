@@ -111,7 +111,10 @@ h2{font:400 clamp(44px,6vw,68px)/1 var(--display);letter-spacing:.01em}
 #cform input:focus-visible,#cform textarea:focus-visible{outline:3px solid var(--bg);outline-offset:2px}
 #cform [aria-invalid="true"]{border-color:#ff8a7a}
 .fa{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
-#cstat{font-size:14px;color:color-mix(in srgb,var(--bg) 80%,transparent)}
+.contact-toast{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));z-index:20;max-width:min(420px,calc(100vw - 32px));padding:14px 18px;border:1px solid color-mix(in srgb,var(--bg) 28%,transparent);border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:0 12px 36px rgba(0,0,0,.2);font-size:15px;animation:toast-in .25s ease both}
+.contact-toast.success{border-left:4px solid #3ddc84}
+.contact-toast.error{border-left:4px solid #ff8a7a}
+@keyframes toast-in{from{opacity:0;transform:translateY(8px)}}
 @media (max-width:560px){#cform .row{grid-template-columns:1fr}}
 @keyframes up{from{transform:translateY(105%)}}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}

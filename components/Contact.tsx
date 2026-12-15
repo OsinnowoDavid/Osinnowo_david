@@ -1,13 +1,23 @@
 "use client";
-import axios from "axios";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { profile } from "@/lib/data";
 
+type Toast = {
+  type: "error" | "info" | "success";
+  message: string;
+};
+
 export default function Contact() {
-  const [status, setStatus] = useState("");
+  const [toast, setToast] = useState<Toast | null>(null);
   const [invalid, setInvalid] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!toast || toast.type === "info") return;
+    const timeout = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [toast]);
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -23,27 +33,32 @@ export default function Contact() {
     const bad = checks.find((c) => c[1]);
     setInvalid(bad ? bad[0] : null);
     if (bad) {
-      setStatus(bad[2]);
+      setToast({ type: "error", message: bad[2] });
       (form.elements.namedItem(bad[0]) as HTMLElement | null)?.focus();
       return;
     }
 
     setIsSubmitting(true);
+    setToast({ type: "info", message: "Sending your message..." });
     try {
-      const response = await axios.post("7ad8c6a0-c13e-455a-a144-8f3e70e157cf", data, {
+      data.append("access_key", "7ad8c6a0-c13e-455a-a144-8f3e70e157cf");
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        body: data,
         headers: { Accept: "application/json" },
       });
+      const result: { success?: boolean } = await response.json();
 
-      if (!response.data.success === false) {
-        setStatus(`Could not send your message. Please try again or email ${profile.email} directly.`);
+      if (!response.ok || result.success !== true) {
+        setToast({ type: "error", message: `Could not send your message. Please try again or email ${profile.email} directly.` });
         return;
       }
 
       form.reset();
       setInvalid(null);
-      setStatus("Thanks! Your message has been sent.");
+      setToast({ type: "success", message: "Thanks! Your message has been sent." });
     } catch {
-      setStatus(`Could not send your message. Please try again or email ${profile.email} directly.`);
+      setToast({ type: "error", message: `Could not send your message. Please try again or email ${profile.email} directly.` });
     } finally {
       setIsSubmitting(false);
     }
@@ -65,7 +80,6 @@ export default function Contact() {
             <button className="btn primary" type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Sending..." : "Send message"}
             </button>
-            <span id="cstat" role="status" aria-live="polite">{status}</span>
           </div>
         </form>
         <div className="btns">
@@ -76,6 +90,15 @@ export default function Contact() {
           <a className="btn" href={`tel:+234${profile.phone.slice(1)}`}>Call {profile.phone}</a>
         </div>
       </div>
+      {toast && (
+        <div
+          className={`contact-toast ${toast.type}`}
+          role={toast.type === "error" ? "alert" : "status"}
+          aria-live={toast.type === "error" ? "assertive" : "polite"}
+        >
+          {toast.message}
+        </div>
+      )}
     </section>
   );
 }
