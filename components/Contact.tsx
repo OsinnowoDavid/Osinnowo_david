@@ -41,7 +41,7 @@ export default function Contact() {
     setIsSubmitting(true);
     setToast({ type: "info", message: "Sending your message..." });
     try {
-      data.append("access_key", "7ad8c6a0-c13e-455a-a144-8f3e70e157cf");
+      data.append("access_key", "1fea050d-b136-49af-8004-785997b6f33f");
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         body: data,
