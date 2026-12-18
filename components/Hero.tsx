@@ -18,7 +18,7 @@ export default function Hero() {
           <p className="hi">Hey. I’m David Osinnowo,</p>
           <h1>
             <span className="ln"><span>A SOFTWARE</span></span>
-            <em className="ln"><span>&amp; AI</span></em>
+            {/* <em className="ln"><span>&amp; AI</span></em> */}
             <span className="ln"><span>ENGINEER</span></span>
           </h1>
           <p className="lede">I build web apps, mobile apps and backend services that ship to real users, from Lagos to the App Store.</p>
